@@ -1,0 +1,6 @@
+{
+  "VUMCAutoGVP_T04_InterVar.input_vcf": "/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.VEP.vcf",
+  "VUMCAutoGVP_T04_InterVar.target_prefix": "BRCA1",
+  "VUMCAutoGVP_T04_InterVar.annovar_db_tar_gz": "/data/cqs/references/annovar/humandb.20251111.tar.gz",
+  "VUMCAutoGVP_T04_InterVar.annovar_db_uncompressed_gb": 330
+}

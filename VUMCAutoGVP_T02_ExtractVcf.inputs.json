@@ -1,0 +1,6 @@
+{
+  "VUMCAutoGVP_T02_ExtractVcf.input_vcf": "/nobackup/h_cqs/shengq2/biovu/agd35k/msvcf_sites/agd35k_chr17.sites.vcf.gz",
+  "VUMCAutoGVP_T02_ExtractVcf.input_vcf_index": "/nobackup/h_cqs/shengq2/biovu/agd35k/msvcf_sites/agd35k_chr17.sites.vcf.gz.tbi",
+  "VUMCAutoGVP_T02_ExtractVcf.region_bed": "/home/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.bed",
+  "VUMCAutoGVP_T02_ExtractVcf.output_prefix": "BRCA1"
+}

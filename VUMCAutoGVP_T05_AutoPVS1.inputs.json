@@ -1,0 +1,6 @@
+{
+  "VUMCAutoGVP_T05_AutoPVS1.input_vcf": "/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.VEP.vcf",
+  "VUMCAutoGVP_T05_AutoPVS1.autopvs_data_tar_gz": "/data/cqs/references/autogvp/autoPVS1_data.tar.gz",
+  "VUMCAutoGVP_T05_AutoPVS1.autopvs_data_uncompressed_gb": 5,
+  "VUMCAutoGVP_T05_AutoPVS1.target_prefix": "BRCA1"
+}
