@@ -39,7 +39,7 @@ workflow VUMCAutoGVP_T01_GetGeneLocus {
     String gene_symbols
     File? gene_gtf = "gs://vangard-workflow-result/autogvp/gencode.v49.annotation.gtf"
 
-    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP_output/"
   }
 
   if (defined(gene_gtf)) {

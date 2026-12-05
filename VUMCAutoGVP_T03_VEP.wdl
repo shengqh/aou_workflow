@@ -50,7 +50,7 @@ workflow VUMCAutoGVP_T03_VEP {
 
     String target_prefix
 
-    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP_output/"
   }
 
   call AutoGVP.RunVEP {

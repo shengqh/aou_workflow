@@ -112,7 +112,7 @@ workflow VUMCAutoGVP {
     String target_prefix
 
     # Optional GCP folder to copy final output
-    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP_output/"
   }
 
   # Validate: at least one of vep_cache_folder or vep_cache_tar_gz must be provided

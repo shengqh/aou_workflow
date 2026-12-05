@@ -46,7 +46,7 @@ workflow VUMCAutoGVP_T04_InterVar {
 
     String target_prefix
 
-    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP_output/"
   }
 
   # Validate: at least one of annovar_db_folder or annovar_db_tar_gz must be provided

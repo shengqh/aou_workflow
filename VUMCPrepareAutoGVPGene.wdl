@@ -67,7 +67,7 @@ workflow VUMCPrepareAutoGVP {
 
     Boolean vcf_gt_only = true
 
-    String target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/01_ATM_variants_data/"
+    String target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP_output/"
   }
 
   call BioUtils.GetGeneLocus {
