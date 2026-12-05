@@ -44,10 +44,17 @@ workflow VUMCAutoGVP_T07_AutoGVP {
     File annovar_file
     File autopvs1_file
 
-    File resolved_clinvar = "gs://vangard-workflow-result/autogvp/resolved-clinvar-2026-06.tsv"
-    File hgvs4variation_file = "gs://vangard-workflow-result/autogvp/hgvs4variation-2026-07.txt.gz"
-    File variant_summary = "gs://vangard-workflow-result/autogvp/variant_summary_2026-06.txt.gz"
-    File submission_summary = "gs://vangard-workflow-result/autogvp/submission_summary_2026-06.txt.gz"
+    #"gs://vangard-workflow-result/autogvp/resolved-clinvar-2026-06.tsv" for BioVU
+    File resolved_clinvar = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/resolved-clinvar-2026-06.tsv"
+
+    #"gs://vangard-workflow-result/autogvp/hgvs4variation-2026-07.txt.gz" for BioVU
+    File hgvs4variation_file = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/hgvs4variation-2026-07.txt.gz"
+
+    #"gs://vangard-workflow-result/autogvp/variant_summary_2026-06.txt.gz" for BioVU
+    File variant_summary = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/variant_summary_2026-06.txt.gz"
+
+    #"gs://vangard-workflow-result/autogvp/submission_summary_2026-06.txt.gz" for BioVU
+    File submission_summary = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/submission_summary_2026-06.txt.gz"
 
     String target_prefix
 

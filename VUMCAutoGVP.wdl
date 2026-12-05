@@ -81,32 +81,32 @@ workflow VUMCAutoGVP {
 
     # Gene annotation GTF file (e.g., GENCODE v38). If provided, uses local GTF parsing
     # instead of biomaRt (which can be unstable due to Ensembl server load).
-    File? gene_gtf = "gs://vangard-workflow-result/autogvp/gencode.v49.annotation.gtf"
+    File? gene_gtf = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/gencode.v49.annotation.gtf"
 
     # VEP references
-    File genome_fasta = "gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa"
-    File genome_fasta_fai = "gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa.fai"
+    File genome_fasta = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/GRCh38.p13.genome.fa"
+    File genome_fasta_fai = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/GRCh38.p13.genome.fa.fai"
     
     String? vep_cache_folder
-    File? vep_cache_tar_gz = "gs://vangard-workflow-result/autogvp/homo_sapiens_vep_104_GRCh38.tar.gz"
+    File? vep_cache_tar_gz = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/homo_sapiens_vep_104_GRCh38.tar.gz"
     Float? vep_cache_uncompressed_gb = 16
 
     # Annovar database (tar.gz archive) for InterVar
     String? annovar_db_folder
-    File? annovar_db_tar_gz = "gs://vangard-workflow-result/autogvp/annovar_for_intervar.tar.gz"
+    File? annovar_db_tar_gz = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/annovar_for_intervar.tar.gz"
     String? annovar_db_tar_folder_name = "humandb"
     Float? annovar_db_uncompressed_gb = 120
 
     # AutoPVS1 data
     String? autopvs_data_folder
-    File? autopvs_data_tar_gz = "gs://vangard-workflow-result/autogvp/autoPVS1_data.tar.gz"
+    File? autopvs_data_tar_gz = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/autoPVS1_data.tar.gz"
     Float? autopvs_data_uncompressed_gb = 5
 
     # ClinVar references for AutoGVP
-    File resolved_clinvar = "gs://vangard-workflow-result/autogvp/resolved-clinvar-2026-06.tsv"
-    File hgvs4variation_file = "gs://vangard-workflow-result/autogvp/hgvs4variation-2026-07.txt.gz"
-    File variant_summary = "gs://vangard-workflow-result/autogvp/variant_summary_2026-06.txt.gz"
-    File submission_summary = "gs://vangard-workflow-result/autogvp/submission_summary_2026-06.txt.gz"
+    File resolved_clinvar = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/resolved-clinvar-2026-06.tsv"
+    File hgvs4variation_file = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/hgvs4variation-2026-07.txt.gz"
+    File variant_summary = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/variant_summary_2026-06.txt.gz"
+    File submission_summary = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/submission_summary_2026-06.txt.gz"
 
     # Output prefix
     String target_prefix

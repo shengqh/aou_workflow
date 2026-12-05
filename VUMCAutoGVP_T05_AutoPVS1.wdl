@@ -37,7 +37,8 @@ workflow VUMCAutoGVP_T05_AutoPVS1 {
     File input_vcf
 
     String? autopvs_data_folder
-    File? autopvs_data_tar_gz = "gs://vangard-workflow-result/autogvp/autoPVS1_data.tar.gz"
+    #"gs://vangard-workflow-result/autogvp/autoPVS1_data.tar.gz" for BioVU
+    File? autopvs_data_tar_gz = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/autoPVS1_data.tar.gz"
     Float? autopvs_data_uncompressed_gb = 5
 
     String target_prefix

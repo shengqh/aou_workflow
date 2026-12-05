@@ -41,7 +41,7 @@ workflow VUMCAutoGVP_T03_VEP {
   input {
     File input_vcf
 
-    #"gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa" for BioVU
+    #"gs://"vangard-workflow-result/autogvp/GRCh38.p13.genome.fa" for BioVU
     File genome_fasta = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/GRCh38.p13.genome.fa" 
 
     #"gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa.fai" for BioVU

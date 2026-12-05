@@ -40,7 +40,9 @@ workflow VUMCAutoGVP_T04_InterVar {
     File input_vcf
 
     String? annovar_db_folder
-    File? annovar_db_tar_gz = "gs://vangard-workflow-result/autogvp/annovar_for_intervar.tar.gz"
+
+    #"gs://vangard-workflow-result/autogvp/annovar_for_intervar.tar.gz" for BioVU
+    File? annovar_db_tar_gz = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/annovar_for_intervar.tar.gz"
     String? annovar_db_tar_folder_name = "humandb"
     Float? annovar_db_uncompressed_gb = 120
 

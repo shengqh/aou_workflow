@@ -37,7 +37,9 @@ import "GcpUtils.wdl" as GcpUtils
 workflow VUMCAutoGVP_T01_GetGeneLocus {
   input {
     String gene_symbols
-    File? gene_gtf = "gs://vangard-workflow-result/autogvp/gencode.v49.annotation.gtf"
+
+    #"gs://vangard-workflow-result/autogvp/gencode.v49.annotation.gtf" for BioVU
+    File? gene_gtf = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/gencode.v49.annotation.gtf"
 
     String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP_output/"
   }
