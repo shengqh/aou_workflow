@@ -41,12 +41,16 @@ workflow VUMCAutoGVP_T03_VEP {
   input {
     File input_vcf
 
-    File genome_fasta = "gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa"
-    File genome_fasta_fai = "gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa.fai"
+    #"gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa" for BioVU
+    File genome_fasta = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/GRCh38.p13.genome.fa" 
+
+    #"gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa.fai" for BioVU
+    File genome_fasta_fai = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/GRCh38.p13.genome.fa.fai"
     
     String? vep_cache_folder
-    File? vep_cache_tar_gz = "gs://vangard-workflow-result/autogvp/homo_sapiens_vep_104_GRCh38.tar.gz"
-    Float? vep_cache_uncompressed_gb = 16
+    #"gs://vangard-workflow-result/autogvp/homo_sapiens_vep_104_GRCh38.tar.gz" for BioVU
+    File? vep_cache_tar_gz = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/homo_sapiens_vep_104_GRCh38.tar.gz"
+    Float? vep_cache_uncompressed_gb = 20
 
     String target_prefix
 
