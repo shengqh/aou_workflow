@@ -587,7 +587,7 @@ task RunVEP {
   Boolean use_local_cache = defined(vep_cache_folder)
   Float tar_gz_gb = if defined(vep_cache_tar_gz) then size(select_first([vep_cache_tar_gz]), "GB") else 0
   Float true_cache_gb = if defined(vep_cache_uncompressed_gb) then select_first([vep_cache_uncompressed_gb]) else tar_gz_gb * 5
-  Int disk_size = ceil(size([input_vcf, genome_fasta, genome_fasta_fai], "GB") * 3 + tar_gz_gb + true_cache_gb) + 20
+  Int disk_size = ceil(size([input_vcf], "GB") * 3 + size([genome_fasta, genome_fasta_fai], "GB") + tar_gz_gb + true_cache_gb) + 10
 
   command <<<
 set -e
