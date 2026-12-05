@@ -27,12 +27,12 @@ version 1.0
 ##
 ## ### Inputs:
 ## - input_hailmatrix: Path to the input Hail MatrixTable (default: ATM_AoU).
+## - google_project_id: GCP project ID used for requester-pays access to resources.
 ## - reference_genome: Reference genome version for Hail (default: "GRCh38").
-## - output_prefix: Prefix for output VCF and index files (default: "ATM_AoU").
-## - google_project_id: Optional requester-pays GCP project ID for accessing resources.
-## - pass_only: Whether to retain only PASS variants.
-## - multiallelic_to_biallelic: Whether to split multi-allelic variants.
-## - gt_only: Whether to export GT as the only entry field.
+## - output_prefix: Optional prefix for output VCF and index files (default: "ATM_AoU").
+## - pass_only: Whether to retain only PASS variants. Default is false.
+## - multiallelic_to_biallelic: Whether to split multi-allelic variants. Default is false.
+## - gt_only: Whether to export GT as the only entry field. Default is true.
 ## - target_gcp_folder: GCS folder destination for output files.
 ##
 ## ### Outputs:

@@ -15,13 +15,14 @@ version 1.0
 ##
 ## ### Workflow Steps:
 ## 1. **Read MatrixTable**: Reads the input AoU Hail MatrixTable.
-## 2. **Load Variant List**: Parses the input variant list file with variant coordinates.
+## 2. **Load Variant List**: Parses the input variant list TSV file with variant coordinates.
 ## 3. **Filter Variants**: Filters MatrixTable rows to include only variants in the
 ##    provided list and writes the filtered result to the specified output path.
 ##
 ## ### Inputs:
+## - google_project_id: GCP project used for requester-pays access to the data.
 ## - input_hailmatrix_path: Path to the input Hail MatrixTable.
-## - input_variants_path: Path to the variant list file with variant coordinates.
+## - input_variants_tsv: Variant list TSV file with variant coordinates.
 ## - reference_genome: Reference genome version for Hail. Default is "GRCh38".
 ## - output_prefix: Prefix for the output filtered Hail MatrixTable path.
 ## - target_gcp_folder: GCP folder path to write output files.

@@ -41,16 +41,16 @@ workflow VUMCAutoGVP_T03_VEP {
   input {
     File input_vcf
 
-    File genome_fasta = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/GRCh38.p13.genome.fa"
-    File genome_fasta_fai = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/GRCh38.p13.genome.fa.fai"
+    File genome_fasta = "gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa"
+    File genome_fasta_fai = "gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa.fai"
     
     String? vep_cache_folder
-    File? vep_cache_tar_gz = "gs://workspace-bucket-wb-buoyant-papaya-2527/autogvp/homo_sapiens_vep_104_GRCh38.tar.gz"
+    File? vep_cache_tar_gz = "gs://vangard-workflow-result/autogvp/homo_sapiens_vep_104_GRCh38.tar.gz"
     Float? vep_cache_uncompressed_gb = 16
 
     String target_prefix
 
-    String? target_gcp_folder
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
   }
 
   call AutoGVP.RunVEP {

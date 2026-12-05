@@ -24,7 +24,7 @@ version 1.0
 ## - intervar_file: InterVar interpretation results file.
 ## - annovar_file: ANNOVAR annotation results file.
 ## - autopvs1_file: AutoPVS1 PVS1 criterion results file.
-## - clinvar_vcf: ClinVar VCF file.
+## - resolved_clinvar: ClinVar VCF file.
 ## - selected_clinvar_submissions: Resolved ClinVar submissions file.
 ## - variant_summary: ClinVar variant summary file.
 ## - submission_summary: ClinVar submission summary file.
@@ -44,14 +44,14 @@ workflow VUMCAutoGVP_T07_AutoGVP {
     File annovar_file
     File autopvs1_file
 
-    File clinvar_vcf
-    File selected_clinvar_submissions
-    File variant_summary
-    File submission_summary
+    File resolved_clinvar = "gs://vangard-workflow-result/autogvp/resolved-clinvar-2026-06.tsv"
+    File hgvs4variation_file = "gs://vangard-workflow-result/autogvp/hgvs4variation-2026-07.txt.gz"
+    File variant_summary = "gs://vangard-workflow-result/autogvp/variant_summary_2026-06.txt.gz"
+    File submission_summary = "gs://vangard-workflow-result/autogvp/submission_summary_2026-06.txt.gz"
 
     String target_prefix
 
-    String? target_gcp_folder
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
   }
 
   call AutoGVP.RunAutoGVP {
@@ -60,8 +60,8 @@ workflow VUMCAutoGVP_T07_AutoGVP {
       intervar_file = intervar_file,
       annovar_file = annovar_file,
       autopvs1_file = autopvs1_file,
-      clinvar_vcf = clinvar_vcf,
-      selected_clinvar_submissions = selected_clinvar_submissions,
+      resolved_clinvar = resolved_clinvar,
+      hgvs4variation_file = hgvs4variation_file,
       variant_summary = variant_summary,
       submission_summary = submission_summary,
       target_prefix = target_prefix

@@ -55,11 +55,11 @@ workflow VUMCPrepareAutoGVP {
     
     String reference_genome = "GRCh38"
 
-    String gene_symbol = "ATM"
+    String gene_symbol
 
     Int frank_bases = 5000
 
-    String output_prefix = "ATM_AoU"
+    String output_prefix
 
     Boolean pass_only = true
 
@@ -72,7 +72,7 @@ workflow VUMCPrepareAutoGVP {
 
   call BioUtils.GetGeneLocus {
     input:
-      gene_symbol = "~{gene_symbol}",
+      gene_symbol = gene_symbol,
       frank_bases = frank_bases,
       localHub = true
   }

@@ -24,11 +24,12 @@ version 1.0
 ## 6. **Dense Matrix Export**: Write the final MatrixTable to the specified output path.
 ##
 ## ### Inputs:
+## - google_project_id: GCP project used for requester-pays access to the data.
 ## - input_vds: Path to the input AoU short-read WGS VDS.
 ## - reference_genome: Reference genome version for Hail. Default is "GRCh38".
-## - pass_only: Whether to retain only PASS variants.
-## - multiallelic_to_biallelic: Whether to split multi-allelic variants.
-## - output_prefix: Prefix for the output Hail MatrixTable path.
+## - pass_only: Whether to retain only PASS variants. Default is true.
+## - multiallelic_to_biallelic: Whether to split multi-allelic variants. Default is true.
+## - output_prefix: Optional prefix for the output Hail MatrixTable path (default: "ATM_AoU").
 ## - target_gcp_folder: GCP folder path to write output files.
 ##
 ## ### Outputs:

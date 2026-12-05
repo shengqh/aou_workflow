@@ -5,7 +5,7 @@ version 1.0
 ## VUMC AutoGVP Automated Germline Variant Pathogenicity Pipeline
 ##
 ## This workflow performs automated germline variant pathogenicity assessment
-## by integrating VEP, InterVar, ANNOVAR gnomAD, AutoPVS1, and AutoGVP annotations.
+## by integrating VEP, InterVar, ANNOVAR, AutoPVS1, and ClinVar annotations with AutoGVP.
 ## Developed by VUMC Biostatistics for clinical variant interpretation.
 ## Author: Quanhu Sheng (quanhu.sheng.1@vumc.org)
 ##
@@ -18,15 +18,17 @@ version 1.0
 ## 1. **GetGeneLocusGTF** or **GetGeneLocusBiomart**: Get gene locus coordinates.
 ##    - If gene_gtf is provided, parses local GTF file (stable, offline, recommended).
 ##    - Otherwise, queries Ensembl biomaRt (network-dependent, can be unstable).
-## 2. **ExtractVcfByRegion**: Extract variants within gene regions from input VCFs (scatter).
-## 3. **MergeVcfs**: Merge extracted VCFs into a single file.
+## 2. **ExtractVcfByRegion**: Extract variants within gene regions from input VCFs (scatter over the chromosomes that overlap the gene regions).
+## 3. **MergeVcfs (Optional)**: Merge extracted VCFs into a single file. Runs only when more than one chromosome overlaps the gene regions.
 ## 4. **RunVEP**: Annotate with VEP (Variant Effect Predictor).
 ## 5. **RunInterVar**: Run InterVar for clinical variant interpretation (parallel with 6, 7).
-## 6. **RunAnnovarGnomad**: Run ANNOVAR for gnomAD allele frequency annotation (parallel with 5, 7).
+## 6. **RunAnnovarGene**: Run ANNOVAR refGene annotation (parallel with 5, 7).
 ## 7. **RunAutoPVS1**: Run AutoPVS1 for PVS1 criterion assessment (parallel with 5, 6).
-## 8. **RunAutoGVP**: Combine all annotations with AutoGVP.
+## 8. **RunAutoGVP**: Combine all annotations with the resolved ClinVar interpretations using AutoGVP.
+## 9. **CopyFile (Optional)**: Copy the outputs to GCP if target_gcp_folder is provided.
 ##
 ## ### Inputs:
+## - input_chromosomes: Array of chromosome names, one per input VCF, used to skip VCFs that do not overlap the gene regions.
 ## - input_vcfs: Array of input VCF files (one per chromosome or region).
 ## - input_vcf_indices: Array of VCF index files corresponding to input_vcfs.
 ## - gene_symbols: Comma-separated gene symbols (e.g., "BRCA1,BRCA2").
@@ -40,15 +42,11 @@ version 1.0
 ## - annovar_db_tar_gz: Optional ANNOVAR database tar.gz archive (cloud).
 ## - annovar_db_tar_folder_name: Optional folder name inside the ANNOVAR tar.gz archive (default "humandb").
 ## - annovar_db_uncompressed_gb: Estimated uncompressed size of the ANNOVAR database in GB (required if using tar.gz).
-## - annovar_gnomAD_folder: Optional local gnomAD ANNOVAR database directory.
-## - annovar_gnomAD_tar_gz: Optional gnomAD ANNOVAR database tar.gz archive (cloud).
-## - annovar_gnomAD_tar_folder_name: Optional folder name inside the gnomAD ANNOVAR tar.gz archive (default "humandb_gnomad41").
-## - annovar_gnomAD_uncompressed_gb: Estimated uncompressed size of the gnomAD ANNOVAR database in GB (required if using tar.gz).
 ## - autopvs_data_folder: Optional local AutoPVS1 data directory.
 ## - autopvs_data_tar_gz: Optional AutoPVS1 data tar.gz archive (cloud).
 ## - autopvs_data_uncompressed_gb: Estimated uncompressed size of the AutoPVS1 data in GB (required if using tar.gz).
-## - clinvar_vcf: ClinVar VCF file for AutoGVP.
-## - selected_clinvar_submissions: Selected ClinVar submissions file.
+## - resolved_clinvar: Resolved ClinVar interpretations file (resolved-clinvar-*.tsv).
+## - hgvs4variation_file: ClinVar HGVS4Variation file, used to update the InterVar PS1 and PM5 evidence.
 ## - variant_summary: ClinVar variant summary file.
 ## - submission_summary: ClinVar submission summary file.
 ## - target_prefix: Prefix for all output files.
@@ -56,12 +54,16 @@ version 1.0
 ##
 ## ### Outputs:
 ## - gene_bed: BED file with gene locus coordinates.
-## - merged_vcf: Merged VCF file from all filtered VCFs.
+## - merged_vcf: Merged VCF file from all filtered VCFs (only produced when more than one chromosome is merged).
 ## - vep_vcf: VEP-annotated VCF file.
 ## - intervar_file: InterVar interpretation results.
-## - annovar_file: ANNOVAR gnomAD annotation results.
+## - annovar_file: ANNOVAR refGene annotation results.
 ## - autopvs1_file: AutoPVS1 PVS1 criterion results.
 ## - autogvp_abridged_file: Final combined AutoGVP pathogenicity assessment.
+##
+## ### Notes:
+## - Most reference inputs have defaults pointing to files in the vangard-workflow-result bucket.
+## - The ANNOVAR step uses the refGene database bundled in its Docker image; annovar_db_* inputs are used by InterVar only.
 
 import "GcpUtils.wdl" as GcpUtils
 import "WDLUtils.wdl" as WDLUtils
@@ -79,44 +81,38 @@ workflow VUMCAutoGVP {
 
     # Gene annotation GTF file (e.g., GENCODE v38). If provided, uses local GTF parsing
     # instead of biomaRt (which can be unstable due to Ensembl server load).
-    File? gene_gtf
+    File? gene_gtf = "gs://vangard-workflow-result/autogvp/gencode.v49.annotation.gtf"
 
     # VEP references
-    File genome_fasta
-    File genome_fasta_fai
-
+    File genome_fasta = "gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa"
+    File genome_fasta_fai = "gs://vangard-workflow-result/autogvp/GRCh38.p13.genome.fa.fai"
+    
     String? vep_cache_folder
-    File? vep_cache_tar_gz
-    Float? vep_cache_uncompressed_gb
+    File? vep_cache_tar_gz = "gs://vangard-workflow-result/autogvp/homo_sapiens_vep_104_GRCh38.tar.gz"
+    Float? vep_cache_uncompressed_gb = 16
 
     # Annovar database (tar.gz archive) for InterVar
     String? annovar_db_folder
-    File? annovar_db_tar_gz
+    File? annovar_db_tar_gz = "gs://vangard-workflow-result/autogvp/annovar_for_intervar.tar.gz"
     String? annovar_db_tar_folder_name = "humandb"
-    Float? annovar_db_uncompressed_gb
-
-    # Annovar database (tar.gz archive) for gnomAD annotation
-    String? annovar_gnomAD_folder
-    File? annovar_gnomAD_tar_gz
-    String? annovar_gnomAD_tar_folder_name = "humandb_gnomad41"
-    Float? annovar_gnomAD_uncompressed_gb
+    Float? annovar_db_uncompressed_gb = 120
 
     # AutoPVS1 data
     String? autopvs_data_folder
-    File? autopvs_data_tar_gz
-    Float? autopvs_data_uncompressed_gb
+    File? autopvs_data_tar_gz = "gs://vangard-workflow-result/autogvp/autoPVS1_data.tar.gz"
+    Float? autopvs_data_uncompressed_gb = 5
 
     # ClinVar references for AutoGVP
-    File clinvar_vcf
-    File selected_clinvar_submissions
-    File variant_summary
-    File submission_summary
+    File resolved_clinvar = "gs://vangard-workflow-result/autogvp/resolved-clinvar-2026-06.tsv"
+    File hgvs4variation_file = "gs://vangard-workflow-result/autogvp/hgvs4variation-2026-07.txt.gz"
+    File variant_summary = "gs://vangard-workflow-result/autogvp/variant_summary_2026-06.txt.gz"
+    File submission_summary = "gs://vangard-workflow-result/autogvp/submission_summary_2026-06.txt.gz"
 
     # Output prefix
     String target_prefix
 
     # Optional GCP folder to copy final output
-    String? target_gcp_folder
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
   }
 
   # Validate: at least one of vep_cache_folder or vep_cache_tar_gz must be provided
@@ -146,21 +142,6 @@ workflow VUMCAutoGVP {
     call WDLUtils.FailWithMessage as ValidateAnnovarDbSize {
       input:
         message = "annovar_db_uncompressed_gb must be provided when using annovar_db_tar_gz."
-    }
-  }
-
-  # Validate: at least one of annovar_gnomAD_folder or annovar_gnomAD_tar_gz must be provided
-  if (!defined(annovar_gnomAD_folder) && !defined(annovar_gnomAD_tar_gz)) {
-    call WDLUtils.FailWithMessage as ValidateAnnovarGnomAD {
-      input:
-        message = "Either annovar_gnomAD_folder or annovar_gnomAD_tar_gz must be provided."
-    }
-  }
-
-  if(defined(annovar_gnomAD_tar_gz) && !defined(annovar_gnomAD_uncompressed_gb)) {
-    call WDLUtils.FailWithMessage as ValidateAnnovarGnomADSize {
-      input:
-        message = "annovar_gnomAD_uncompressed_gb must be provided when using annovar_gnomAD_tar_gz."
     }
   }
 
@@ -217,16 +198,20 @@ workflow VUMCAutoGVP {
   }
 
   # Step 3: Merge extracted VCFs
-  call MergeVcfs {
-    input:
-      input_vcfs = ExtractVcfByRegion.filtered_vcf,
-      target_prefix = target_prefix
+  Int num_valid_chromsome = length(CheckOverlapVariants.chromosome_indecies)
+  if (num_valid_chromsome > 1){
+    call MergeVcfs {
+      input:
+        input_vcfs = ExtractVcfByRegion.filtered_vcf,
+        target_prefix = target_prefix
+    }
   }
+  File gene_vcf = select_first([MergeVcfs.merged_vcf, ExtractVcfByRegion.filtered_vcf[0]])
 
   # Step 4: Run VEP
   call RunVEP {
     input:
-      input_vcf = MergeVcfs.merged_vcf,
+      input_vcf = gene_vcf,
       genome_fasta = genome_fasta,
       genome_fasta_fai = genome_fasta_fai,
       vep_cache_folder = vep_cache_folder,
@@ -248,14 +233,10 @@ workflow VUMCAutoGVP {
       target_prefix = target_prefix
   }
 
-  # Step 6: Run ANNOVAR with gnomAD
-  call RunAnnovarGnomad {
+  # Step 6: Run ANNOVAR
+  call RunAnnovarGene {
     input:
       input_vcf = RunVEP.vep_vcf,
-      annovar_gnomAD_folder = annovar_gnomAD_folder,
-      annovar_gnomAD_tar_gz = annovar_gnomAD_tar_gz,
-      annovar_gnomAD_tar_folder_name = annovar_gnomAD_tar_folder_name,
-      annovar_gnomAD_uncompressed_gb = annovar_gnomAD_uncompressed_gb,
       target_prefix = target_prefix
   }
 
@@ -274,10 +255,10 @@ workflow VUMCAutoGVP {
     input:
       vep_vcf = RunVEP.vep_vcf,
       intervar_file = RunInterVar.intervar_file,
-      annovar_file = RunAnnovarGnomad.annovar_file,
+      annovar_file = RunAnnovarGene.annovar_file,
       autopvs1_file = RunAutoPVS1.autopvs1_file,
-      clinvar_vcf = clinvar_vcf,
-      selected_clinvar_submissions = selected_clinvar_submissions,
+      resolved_clinvar = resolved_clinvar,
+      hgvs4variation_file = hgvs4variation_file,
       variant_summary = variant_summary,
       submission_summary = submission_summary,
       target_prefix = target_prefix
@@ -290,7 +271,7 @@ workflow VUMCAutoGVP {
         source_file2 = MergeVcfs.merged_vcf,
         source_file3 = RunVEP.vep_vcf,
         source_file4 = RunInterVar.intervar_file,
-        source_file5 = RunAnnovarGnomad.annovar_file,
+        source_file5 = RunAnnovarGene.annovar_file,
         source_file6 = RunAutoPVS1.autopvs1_file,
         source_file7 = RunAutoGVP.autogvp_abridged_file,
         is_move_file = false,
@@ -303,7 +284,7 @@ workflow VUMCAutoGVP {
     File merged_vcf = select_first([CopyFile.output_file2, MergeVcfs.merged_vcf])
     File vep_vcf = select_first([CopyFile.output_file3, RunVEP.vep_vcf])
     File intervar_file = select_first([CopyFile.output_file4, RunInterVar.intervar_file])
-    File annovar_file = select_first([CopyFile.output_file5, RunAnnovarGnomad.annovar_file])
+    File annovar_file = select_first([CopyFile.output_file5, RunAnnovarGene.annovar_file])
     File autopvs1_file = select_first([CopyFile.output_file6, RunAutoPVS1.autopvs1_file])
     File autogvp_abridged_file = select_first([CopyFile.output_file7, RunAutoGVP.autogvp_abridged_file])
   }
@@ -736,86 +717,47 @@ echo "intervar_end=$(date)"
   }
 }
 
-
-# Run ANNOVAR with gnomAD allele frequency annotation.
-# Provide either annovar_db_folder (local path) or annovar_db_tar_gz (will be extracted).
-task RunAnnovarGnomad {
+task RunAnnovarGene {
   input {
     File input_vcf
 
-    String? annovar_gnomAD_folder
-    File? annovar_gnomAD_tar_gz
-    String? annovar_gnomAD_tar_folder_name
-    Float? annovar_gnomAD_uncompressed_gb
-
     String target_prefix
 
-    String buildver = "hg38"
-    String protocol = "gnomad41_genome"
-    String operation = "f"
+    String? buildver = "hg38"
 
-    Int memory_gb = 20
+    Int memory_gb = 10
     Int cpu = 1
-    String docker = "shengqh/intervar:20260331"
+    Int extra_disk_space = 5 #since we will delete the annova db after uncompress, the space should be enough.
+
+    String docker = "shengqh/annovar:20241117"
+    Float vcf_disk_size_factor = 1 #since we will delete the annova db after uncompress, the space should be enough.
   }
 
-  Boolean use_local_db = defined(annovar_gnomAD_folder)
-  Float tar_gz_gb = if defined(annovar_gnomAD_tar_gz) then size(select_first([annovar_gnomAD_tar_gz]), "GB") else 0
-  Float true_db_gb = if defined(annovar_gnomAD_uncompressed_gb) then select_first([annovar_gnomAD_uncompressed_gb]) else tar_gz_gb * 10
-  Int disk_size = ceil(size(input_vcf, "GB") * 5 + tar_gz_gb + true_db_gb) + 20
+  Int disk_size = ceil(size([input_vcf], "GB") * vcf_disk_size_factor) + extra_disk_space
 
   command <<<
-set -e
 
-if [[ "~{use_local_db}" == "true" ]]; then
-  ANNOVAR_DB_DIR="~{annovar_gnomAD_folder}"
-elif [[ -n "~{annovar_gnomAD_tar_gz}" ]]; then
-  echo "Extracting annovar database..."
-  tar -xzf ~{annovar_gnomAD_tar_gz}
-  if [[ -n "~{annovar_gnomAD_tar_folder_name}" ]]; then
-    ANNOVAR_DB_DIR="~{annovar_gnomAD_tar_folder_name}"
-  else
-    ANNOVAR_DB_DIR=$(basename "~{annovar_gnomAD_tar_gz}" .tar.gz)
-  fi
-  echo "Annovar database extracted."
-else
-  echo "ERROR: Either annovar_gnomAD_folder or annovar_gnomAD_tar_gz must be provided." >&2
-  exit 1
-fi
+echo "use default /opt/annovar/humandb"
 
-echo "ANNOVAR_DB_DIR=$ANNOVAR_DB_DIR"
-echo "annovar_start=$(date)"
-table_annovar.pl \
-  ~{input_vcf} \
-  $ANNOVAR_DB_DIR \
-  --buildver ~{buildver} \
-  --out ~{target_prefix} \
-  --remove \
-  --protocol ~{protocol} \
-  --operation ~{operation} \
-  --vcfinput
+# --vcfinput keeps the original VCF columns in the output as Otherinfo4-N
+# (Otherinfo5/7/8 = original POS/REF/ALT), which AutoGVP uses to rebuild vcf_id.
+table_annovar.pl ~{input_vcf} /opt/annovar/humandb -buildver ~{buildver} -protocol refGene -operation g --vcfinput --remove --outfile ~{target_prefix}.annovar
 
-rm -f ~{target_prefix}.~{buildver}_multianno.vcf ~{target_prefix}.avinput
+rm -f ~{target_prefix}.annovar.~{buildver}_multianno.vcf ~{target_prefix}.annovar.avinput
 
-if [[ "~{use_local_db}" != "true" ]]; then
-  rm -rf $ANNOVAR_DB_DIR
-fi
-
-echo "annovar_end=$(date)"
 >>>
 
   runtime {
     docker: docker
     preemptible: 1
     cpu: cpu
-    disks: "local-disk " + disk_size + " HDD"
+    disks: "local-disk " + disk_size + " SSD"
     memory: memory_gb + " GiB"
   }
   output {
-    File annovar_file = "~{target_prefix}.~{buildver}_multianno.txt"
+    File annovar_file = "~{target_prefix}.annovar.~{buildver}_multianno.txt"
   }
 }
-
 
 # Run AutoPVS1 for PVS1 criterion assessment on VEP-annotated VCF.
 # Provide either autopvs_data_folder (local path) or autopvs_data_tar_gz (will be extracted).
@@ -916,8 +858,8 @@ task RunAutoGVP {
     File annovar_file
     File autopvs1_file
 
-    File clinvar_vcf
-    File selected_clinvar_submissions
+    File resolved_clinvar
+    File hgvs4variation_file
     File variant_summary
     File submission_summary
 
@@ -928,7 +870,7 @@ task RunAutoGVP {
     String docker = "shengqh/autogvp:v2.0.3"
   }
 
-  Int disk_size = ceil(size([vep_vcf, intervar_file, annovar_file, autopvs1_file, clinvar_vcf, selected_clinvar_submissions, variant_summary, submission_summary], "GB") * 3) + 20
+  Int disk_size = ceil(size([vep_vcf, intervar_file, annovar_file, autopvs1_file, resolved_clinvar, hgvs4variation_file, variant_summary, submission_summary], "GB") * 3) + 20
 
   command <<<
 set -e
@@ -936,17 +878,17 @@ set -e
 echo "autogvp_start=$(date)"
 
 bash /rocker-build/AutoGVP/run_autogvp.sh \
-  --workflow custom \
   --vcf ~{vep_vcf} \
   --intervar ~{intervar_file} \
   --multianno ~{annovar_file} \
   --autopvs1 ~{autopvs1_file} \
   --outdir . \
   --out ~{target_prefix} \
-  --clinvar ~{clinvar_vcf} \
-  --selected_clinvar_submissions ~{selected_clinvar_submissions} \
+  --resolved_clinvar ~{resolved_clinvar} \
+  --hgvs4variation_file ~{hgvs4variation_file} \
   --variant_summary ~{variant_summary} \
-  --submission_summary ~{submission_summary}
+  --submission_summary ~{submission_summary} \
+  --sample_id ~{target_prefix}
 
 status=$?
 

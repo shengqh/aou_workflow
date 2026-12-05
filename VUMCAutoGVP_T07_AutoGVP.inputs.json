@@ -1,11 +1,12 @@
 {
-  "VUMCAutoGVP_T07_AutoGVP.vep_vcf": "/home/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.VEP.vcf",
-  "VUMCAutoGVP_T07_AutoGVP.intervar_file": "/home/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.hg38_multianno.txt.intervar",
-  "VUMCAutoGVP_T07_AutoGVP.annovar_file": "/home/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.annovar.hg38_multianno.txt",
-  "VUMCAutoGVP_T07_AutoGVP.autopvs1_file": "/home/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.autopvs1.txt",
-  "VUMCAutoGVP_T07_AutoGVP.clinvar_vcf": "/data/cqs/references/autogvp/clinvar_20260104.vcf.gz",
-  "VUMCAutoGVP_T07_AutoGVP.selected_clinvar_submissions": "/data/cqs/references/autogvp/ClinVar-selected-submissions_20260104.tsv",
-  "VUMCAutoGVP_T07_AutoGVP.variant_summary": "/data/cqs/references/autogvp/variant_summary_20260104.txt.gz",
-  "VUMCAutoGVP_T07_AutoGVP.submission_summary": "/data/cqs/references/autogvp/submission_summary_20260104.txt.gz",
-  "VUMCAutoGVP_T07_AutoGVP.target_prefix": "BRCA1"
+  "VUMCAutoGVP_T07_AutoGVP.vep_vcf": "/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.VEP.vcf",
+  "VUMCAutoGVP_T07_AutoGVP.intervar_file": "/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.hg38_multianno.txt.intervar",
+  "VUMCAutoGVP_T07_AutoGVP.annovar_file": "/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.annovar.hg38_multianno.txt",
+  "VUMCAutoGVP_T07_AutoGVP.autopvs1_file": "/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.autopvs1.txt",
+  "VUMCAutoGVP_T07_AutoGVP.resolved_clinvar": "/data/cqs/references/autogvp/resolved-clinvar-2026-06.tsv",
+  "VUMCAutoGVP_T07_AutoGVP.hgvs4variation_file": "/data/cqs/references/autogvp/hgvs4variation-2026-07.txt.gz",
+  "VUMCAutoGVP_T07_AutoGVP.variant_summary": "/data/cqs/references/autogvp/variant_summary_2026-06.txt.gz",
+  "VUMCAutoGVP_T07_AutoGVP.submission_summary": "/data/cqs/references/autogvp/submission_summary_2026-06.txt.gz",
+  "VUMCAutoGVP_T07_AutoGVP.target_prefix": "BRCA1",
+  "VUMCAutoGVP_T07_AutoGVP.target_gcp_folder": null
 }

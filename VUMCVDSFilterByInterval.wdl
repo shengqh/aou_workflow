@@ -18,14 +18,19 @@ version 1.0
 ## 2. **VDS Write**: Writes the filtered VDS to the specified GCS output path.
 ##
 ## ### Inputs:
-## - input_vds: Path to the input AoU short-read WGS VDS.
+## - google_project_id: GCP project used for requester-pays access to the AoU data.
+## - input_vds: Path to the input AoU short-read WGS VDS. Defaults to the AoU v9 VDS.
 ## - reference_genome: Reference genome version for Hail. Default is "GRCh38".
-## - interval: Genomic interval used to filter the VDS.
+## - interval: Genomic interval used to filter the VDS (e.g., "chr11:108217482-108374103").
 ## - output_prefix: Prefix for the output VDS filename.
 ## - target_gcp_folder: GCP folder path to write output files.
 ##
 ## ### Outputs:
 ## - output_vds: GCS path to the filtered VDS.
+##
+## ### Notes:
+## - PASS variants are not filtered here, because PASS filtering must be applied to the
+##   variant data and the VDS reconstructed; use VUMCVDSToHailMatrix for PASS-only filtering.
 
 workflow VUMCVDSFilterByInterval {
   input {

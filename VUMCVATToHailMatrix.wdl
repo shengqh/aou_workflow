@@ -15,15 +15,14 @@ version 1.0
 ## downstream Hail-based genomic analysis and data delivery.
 ##
 ## ### Workflow Steps:
-## 1. **Read VAT**: Loads the input AoU VAT TSV and parses variant records.
-## 2. **Build Index**: Keys the VAT records by contig and gene symbol.
-## 3. **Hail Matrix Export**: Writes the indexed records as a Hail matrix table.
+## 1. **VATToHailMatrix**: Loads the input AoU VAT TSV, keys the records by contig and
+##    gene symbol, and writes the result as a Hail matrix table to the target GCS folder.
 ##
 ## ### Inputs:
 ## - google_project_id: GCP project used for requester-pays access to source data.
-## - input_vat: Path to the input AoU VAT TSV file.
+## - input_vat: Path to the input AoU VAT TSV file. Defaults to the AoU v9 VAT.
 ## - reference_genome: Reference genome version for Hail. Default is "GRCh38".
-## - output_prefix: Prefix used for the output Hail matrix table.
+## - output_prefix: Prefix used for the output Hail matrix table. Default is "vat_essential".
 ## - target_gcp_folder: GCP folder path to write the output Hail matrix table.
 ##
 ## ### Outputs:

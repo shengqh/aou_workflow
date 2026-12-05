@@ -16,16 +16,14 @@ version 1.0
 ## VCF-ready variant list for AutoGVP downstream analysis and data delivery.
 ##
 ## ### Workflow Steps:
-## 1. **Read VAT**: Loads the input AoU VAT TSV and parses variant records.
-## 2. **Filter by Gene Symbol**: Retains only records matching the target
-##    interest gene symbol.
-## 3. **VCF Export**: Writes the selected variants in VCF format.
-## 4. **Result Copy**: Copies the generated VCF to the target GCS folder.
+## 1. **Vat2Vcf**: Loads the input AoU VAT TSV, keeps only records matching the target
+##    gene symbol, and writes the selected variants in VCF format.
+## 2. **CopyFile**: Copies the generated VCF to the target GCS folder.
 ##
 ## ### Inputs:
 ## - google_project_id: GCP project used for requester-pays access to source data.
-## - input_vat: Path to the input AoU VAT TSV file.
-## - interest_gene_symbol: Gene symbol used to filter the VAT records.
+## - input_vat: Path to the input AoU VAT TSV file. Defaults to the AoU v9 VAT.
+## - interest_gene_symbol: Gene symbol used to filter the VAT records. Default is "ATM".
 ## - reference_genome: Reference genome version for Hail. Default is "GRCh38".
 ## - output_prefix: Prefix used for the output VCF file.
 ## - target_gcp_folder: GCP folder path to write the output VCF.

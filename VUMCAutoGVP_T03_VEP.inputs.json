@@ -1,8 +1,9 @@
 {
-  "VUMCAutoGVP_T03_VEP.input_vcf": "/home/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.filtered.vcf.gz",
+  "VUMCAutoGVP_T03_VEP.input_vcf": "/data/cqs/shengq2/temp/cromwell_finalOutputs/BRCA1.filtered.vcf.gz",
   "VUMCAutoGVP_T03_VEP.genome_fasta": "/data/cqs/references/vep_ref/homo_sapiens/GRCh38.p13.genome.fa",
   "VUMCAutoGVP_T03_VEP.genome_fasta_fai": "/data/cqs/references/vep_ref/homo_sapiens/GRCh38.p13.genome.fa.fai",
   "VUMCAutoGVP_T03_VEP.vep_cache_tar_gz": "/data/cqs/references/vep_ref/homo_sapiens_vep_104_GRCh38.tar.gz",
   "VUMCAutoGVP_T03_VEP.vep_cache_uncompressed_gb": 16,
-  "VUMCAutoGVP_T03_VEP.target_prefix": "BRCA1"
+  "VUMCAutoGVP_T03_VEP.target_prefix": "BRCA1",
+  "VUMCAutoGVP_T03_VEP.target_gcp_folder": null
 }

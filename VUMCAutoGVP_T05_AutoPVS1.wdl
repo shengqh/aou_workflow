@@ -35,13 +35,14 @@ import "GcpUtils.wdl" as GcpUtils
 workflow VUMCAutoGVP_T05_AutoPVS1 {
   input {
     File input_vcf
+
     String? autopvs_data_folder
-    File? autopvs_data_tar_gz
-    Float? autopvs_data_uncompressed_gb
+    File? autopvs_data_tar_gz = "gs://vangard-workflow-result/autogvp/autoPVS1_data.tar.gz"
+    Float? autopvs_data_uncompressed_gb = 5
 
     String target_prefix
 
-    String? target_gcp_folder
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
   }
 
   call AutoGVP.RunAutoPVS1 {

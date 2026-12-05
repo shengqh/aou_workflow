@@ -43,7 +43,7 @@ workflow VUMCAutoGVP_T02_ExtractVcf {
     
     String output_prefix
 
-    String? target_gcp_folder
+    String? target_gcp_folder = "gs://workspace-bucket-wb-buoyant-papaya-2527/AutoGVP/"
   }
 
   call AutoGVP.ExtractVcfByRegion {

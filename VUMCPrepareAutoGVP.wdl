@@ -17,20 +17,24 @@ version 1.0
 ## downstream interpretation and data delivery.
 ##
 ## ### Workflow Steps:
-## 1. **Filter VDS by Interval**: Reads the input AoU VDS and subsets it to
-##    the target genomic interval.
-## 2. **Dense Matrix Export**: Converts the filtered VDS to a dense Hail
-##    MatrixTable.
-## 3. **VCF Export**: Exports variant calls to compressed VCF outputs,
+## 1. **FilterVDS**: Reads the input AoU VDS and subsets it to the target genomic interval.
+## 2. **VDS_to_HailMatrix**: Converts the filtered VDS to a dense Hail MatrixTable,
+##    optionally keeping only PASS variants and splitting multiallelic variants.
+## 3. **ExportVCF**: Exports variant calls to compressed VCF outputs,
 ##    including a standard VCF and a sites-only VCF.
-## 4. **Result Copy**: Copies the generated files to the target GCS folder.
+## 4. **CopyFile**: Copies the VCF and index files to the target GCS folder.
 ##
 ## ### Inputs:
-## - input_vds: Path to the input AoU short-read WGS VDS.
+## - google_project_id: GCP project used for requester-pays access to the AoU data.
+## - input_vds: Path to the input AoU short-read WGS VDS. Defaults to the AoU v9 VDS.
 ## - reference_genome: Reference genome version used by Hail. Default is
 ##   "GRCh38".
-## - interval: Genomic interval to retain when a gene symbol is not used.
+## - interval: Genomic interval to retain (e.g., "chr11:108217804-108374102"). It is
+##   resolved beforehand because AoU workflows cannot download gene annotation files.
 ## - output_prefix: Prefix for output VDS, MatrixTable, and VCF filenames.
+## - pass_only: Whether to keep only PASS variants in the MatrixTable. Default is true.
+## - multiallelic_to_biallelic: Whether to split multiallelic variants. Default is true.
+## - vcf_gt_only: Whether to keep only the GT field in the exported VCF. Default is true.
 ## - target_gcp_folder: GCP folder path used to write output files.
 ##
 ## ### Outputs:
